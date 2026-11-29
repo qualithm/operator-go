@@ -585,12 +585,12 @@ func TestWorkspace(t *testing.T) {
 
 func TestBilling(t *testing.T) {
 	var rec recorder
-	c := recClient(t, 200, `{"data":{"tier":"pro","monthlyTotal":{"amount":10650,"currency":"USD"},"month":"2026-08","usage":{"devices":{"used":3,"limit":50}}}}`, &rec)
+	c := recClient(t, 200, `{"data":{"tier":"pro","monthlyTotal":{"amount":10650,"currency":"USD"},"month":"2026-08","usage":{"events":{"used":3,"limit":50}}}}`, &rec)
 	sum, err := c.GetBillingSummary(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rec.path != "/v1/teams/team_1/billing/summary" || sum.Tier != "pro" || sum.MonthlyTotal != (Money{Amount: 10650, Currency: "USD"}) || sum.Usage.Devices.Used != 3 {
+	if rec.path != "/v1/teams/team_1/billing/summary" || sum.Tier != "pro" || sum.MonthlyTotal != (Money{Amount: 10650, Currency: "USD"}) || sum.Usage.Events.Used != 3 {
 		t.Fatalf("path = %q summary = %+v", rec.path, sum)
 	}
 
