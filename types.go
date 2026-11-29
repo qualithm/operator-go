@@ -498,22 +498,13 @@ type BillingSummary struct {
 		EndsAt time.Time `json:"endsAt"`
 	} `json:"limitGrace"`
 	Limits struct {
-		Devices           int `json:"devices"`
-		RegisteredDevices int `json:"registeredDevices"`
-		Events            int `json:"events"`
-		Automations       int `json:"automations"`
+		Events      int `json:"events"`
+		Automations int `json:"automations"`
 	} `json:"limits"`
 	Usage struct {
-		Devices     BillingUsageDimension `json:"devices"`
-		Registered  BillingUsageDimension `json:"registered"`
 		Events      BillingUsageDimension `json:"events"`
 		Automations BillingUsageDimension `json:"automations"`
 	} `json:"usage"`
-	Addons struct {
-		Devices     int `json:"devices"`
-		Events      int `json:"events"`
-		Automations int `json:"automations"`
-	} `json:"addons"`
 }
 
 // Invoice is one billing invoice.
