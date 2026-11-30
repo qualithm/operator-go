@@ -22,7 +22,7 @@ func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { re
 func newTestClient(t *testing.T, fn roundTripFunc, opts ...Option) *Client {
 	t.Helper()
 	base := []Option{WithHTTPClient(&http.Client{Transport: fn}), WithTeam("team_1")}
-	c, err := New("qmt_sel.ver", append(base, opts...)...)
+	c, err := New("qm_tok_sel.ver", append(base, opts...)...)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
@@ -44,7 +44,10 @@ func TestNewValidatesToken(t *testing.T) {
 	if _, err := New("nope_123"); err == nil {
 		t.Fatal("expected error for missing prefix")
 	}
-	if _, err := New("qmt_sel.ver"); err != nil {
+	if _, err := New("qmt_sel.ver"); err == nil {
+		t.Fatal("expected error for the older qmt_ prefix")
+	}
+	if _, err := New("qm_tok_sel.ver"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
@@ -53,7 +56,7 @@ func TestNewChecksTokenChecksum(t *testing.T) {
 	t.Parallel()
 	selector := strings.Repeat("a", 24)
 	verifier := strings.Repeat("0123456789abcdef", 4)
-	legacy := "qmt_" + selector + "." + verifier
+	legacy := "qm_tok_" + selector + "." + verifier
 	issued := legacy + fmt.Sprintf("%08x", crc32.ChecksumIEEE([]byte(legacy)))
 	last := "0"
 	if strings.HasSuffix(issued, "0") {
@@ -93,7 +96,7 @@ func TestGetDecodesData(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListDevices: %v", err)
 	}
-	if gotAuth != "Bearer qmt_sel.ver" {
+	if gotAuth != "Bearer qm_tok_sel.ver" {
 		t.Fatalf("auth header = %q", gotAuth)
 	}
 	if gotPath != "/v1/teams/team_1/devices?limit=20" {
@@ -207,13 +210,13 @@ func TestMintCredentialSendsBody(t *testing.T) {
 	var body map[string]any
 	c := newTestClient(t, func(req *http.Request) (*http.Response, error) {
 		_ = json.NewDecoder(req.Body).Decode(&body)
-		return jsonResponse(201, `{"data":{"credential":{"id":"cred_1"},"secret":"qmd_abc"}}`), nil
+		return jsonResponse(201, `{"data":{"credential":{"id":"cred_1"},"secret":"qm_dsk_abc"}}`), nil
 	})
 	res, err := c.MintCredential(context.Background(), "dev_1", MintCredentialInput{Label: "lab"})
 	if err != nil {
 		t.Fatalf("MintCredential: %v", err)
 	}
-	if res.Secret != "qmd_abc" || res.Credential.ID != "cred_1" {
+	if res.Secret != "qm_dsk_abc" || res.Credential.ID != "cred_1" {
 		t.Fatalf("unexpected result: %+v", res)
 	}
 	if body["label"] != "lab" {
@@ -237,7 +240,7 @@ func TestPageQuery(t *testing.T) {
 
 func TestTeamIDAsksOnceWhenUnset(t *testing.T) {
 	var calls []string
-	c, err := New("qmt_sel.ver", WithHTTPClient(&http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+	c, err := New("qm_tok_sel.ver", WithHTTPClient(&http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 		calls = append(calls, req.URL.Path)
 		if req.URL.Path == "/v1/teams" {
 			return jsonResponse(200, `{"data":{"current":1,"items":[{"id":"team_9"}],"last":1}}`), nil
@@ -259,7 +262,7 @@ func TestTeamIDAsksOnceWhenUnset(t *testing.T) {
 }
 
 func TestTeamIDNeedsExactlyOneTeam(t *testing.T) {
-	c, err := New("qmt_sel.ver", WithHTTPClient(&http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+	c, err := New("qm_tok_sel.ver", WithHTTPClient(&http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
 		return jsonResponse(200, `{"data":{"current":1,"items":[{"id":"a"},{"id":"b"}],"last":1}}`), nil
 	})}))
 	if err != nil {

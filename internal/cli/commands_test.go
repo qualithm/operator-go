@@ -15,7 +15,7 @@ func run(env Env, args ...string) int {
 	return Run(context.Background(), env, args)
 }
 
-const tok = "qmt_x.y"
+const tok = "qm_tok_x.y"
 
 func TestDefaultEnvIsWired(t *testing.T) {
 	e := DefaultEnv()
@@ -214,12 +214,12 @@ func TestEnrollmentCreateMissingScopeAndRevokeMissingID(t *testing.T) {
 
 func TestEnrollmentCreateHuman(t *testing.T) {
 	env, out, _ := testEnv(func(req *http.Request) (*http.Response, error) {
-		return jsonResp(201, `{"data":{"enrollment":{"id":"enr_1","scopeId":"spc_1"},"code":"qmc_abc"}}`), nil
+		return jsonResp(201, `{"data":{"enrollment":{"id":"enr_1","scopeId":"spc_1"},"code":"qm_clm_abc"}}`), nil
 	})
 	if code := run(env, "enrollment", "create", "--scope", "spc_1", "--token", tok); code != ExitOK {
 		t.Fatalf("exit = %d", code)
 	}
-	if !strings.Contains(out.String(), "qmc_abc") {
+	if !strings.Contains(out.String(), "qm_clm_abc") {
 		t.Fatalf("stdout = %q", out.String())
 	}
 }
@@ -295,7 +295,7 @@ func TestCredentialRotateWithRevoke(t *testing.T) {
 		if req.URL.RawQuery != "revoke=true" {
 			t.Fatalf("query = %q", req.URL.RawQuery)
 		}
-		return jsonResp(200, `{"data":{"credential":{"id":"cred_2","rotatedFrom":"cred_1"},"secret":"qmd_x"}}`), nil
+		return jsonResp(200, `{"data":{"credential":{"id":"cred_2","rotatedFrom":"cred_1"},"secret":"qm_dsk_x"}}`), nil
 	})
 	code := run(env, "credential", "rotate", "--device", "dev_1", "--credential", "cred_1", "--revoke", "--token", tok)
 	if code != ExitOK {

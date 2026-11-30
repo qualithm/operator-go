@@ -1,6 +1,6 @@
 // Example: basic usage of the operator management API client.
 //
-//	QUALITHM_API_TOKEN=qmt_... go run ./examples/basic_usage
+//	QUALITHM_API_TOKEN=qm_tok_... go run ./examples/basic_usage
 package main
 
 import (
@@ -19,7 +19,7 @@ import (
 func main() {
 	token := os.Getenv("QUALITHM_API_TOKEN")
 	if token == "" {
-		log.Fatal("set QUALITHM_API_TOKEN to a member API token (qmt_...)")
+		log.Fatal("set QUALITHM_API_TOKEN to a member API token (qm_tok_...)")
 	}
 
 	// Point at a local server with QUALITHM_API_URL; defaults to production.
