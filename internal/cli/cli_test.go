@@ -45,13 +45,13 @@ func TestCredentialMintJSON(t *testing.T) {
 		if req.Method != http.MethodPost || req.URL.Path != "/v1/teams/team_1/devices/dev_1/credentials" {
 			t.Fatalf("unexpected request %s %s", req.Method, req.URL.Path)
 		}
-		return jsonResp(201, `{"data":{"credential":{"id":"cred_1","deviceId":"dev_1"},"secret":"qmd_abc"}}`), nil
+		return jsonResp(201, `{"data":{"credential":{"id":"cred_1","deviceId":"dev_1"},"secret":"qm_dsk_abc"}}`), nil
 	})
-	code := Run(context.Background(), env, []string{"credential", "mint", "--device", "dev_1", "--token", "qmt_x.y", "--json"})
+	code := Run(context.Background(), env, []string{"credential", "mint", "--device", "dev_1", "--token", "qm_tok_x.y", "--json"})
 	if code != ExitOK {
 		t.Fatalf("exit = %d", code)
 	}
-	if !strings.Contains(out.String(), `"secret": "qmd_abc"`) {
+	if !strings.Contains(out.String(), `"secret": "qm_dsk_abc"`) {
 		t.Fatalf("stdout = %s", out.String())
 	}
 }
@@ -61,7 +61,7 @@ func TestEnrollmentCreateDryRun(t *testing.T) {
 		t.Fatal("dry-run must not hit the network")
 		return nil, nil
 	})
-	code := Run(context.Background(), env, []string{"enrollment", "create", "--scope", "spc_1", "--token", "qmt_x.y", "--dry-run"})
+	code := Run(context.Background(), env, []string{"enrollment", "create", "--scope", "spc_1", "--token", "qm_tok_x.y", "--dry-run"})
 	if code != ExitOK {
 		t.Fatalf("exit = %d", code)
 	}
@@ -74,7 +74,7 @@ func TestNotFoundMapsToExitCode(t *testing.T) {
 	env, _, errBuf := testEnv(func(req *http.Request) (*http.Response, error) {
 		return jsonResp(404, `{"message":"Device not found"}`), nil
 	})
-	code := Run(context.Background(), env, []string{"device", "get", "dev_x", "--token", "qmt_x.y"})
+	code := Run(context.Background(), env, []string{"device", "get", "dev_x", "--token", "qm_tok_x.y"})
 	if code != ExitNotFound {
 		t.Fatalf("exit = %d, want %d", code, ExitNotFound)
 	}
@@ -115,7 +115,7 @@ func TestApplyDryRunReportsPlan(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	code := Run(context.Background(), env, []string{"apply", path, "--token", "qmt_x.y", "--dry-run"})
+	code := Run(context.Background(), env, []string{"apply", path, "--token", "qm_tok_x.y", "--dry-run"})
 	if code != ExitOK {
 		t.Fatalf("exit = %d", code)
 	}
@@ -129,7 +129,7 @@ func TestAPIErrorPrintsRequestID(t *testing.T) {
 	env, _, errBuf := testEnv(func(req *http.Request) (*http.Response, error) {
 		return jsonResp(500, `{"message":"Internal error","requestId":"req_abc"}`), nil
 	})
-	code := Run(context.Background(), env, []string{"device", "get", "dev_x", "--token", "qmt_x.y"})
+	code := Run(context.Background(), env, []string{"device", "get", "dev_x", "--token", "qm_tok_x.y"})
 	if code == ExitOK {
 		t.Fatal("expected a failing exit code")
 	}
