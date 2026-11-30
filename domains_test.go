@@ -158,20 +158,20 @@ func TestMembers(t *testing.T) {
 	}
 
 	c = recClient(t, 200, `{"data":{"invite":{"id":"ivt_5","teamName":"Kitchen"},"forCaller":true}}`, &rec)
-	link, err := c.LookupInvite(context.Background(), "qmi_abc")
+	link, err := c.LookupInvite(context.Background(), "qm_ivt_abc")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rec.method != http.MethodPost || rec.path != "/v1/invites/lookup" || rec.body["token"] != "qmi_abc" || !link.ForCaller || link.Invite.ID != "ivt_5" {
+	if rec.method != http.MethodPost || rec.path != "/v1/invites/lookup" || rec.body["token"] != "qm_ivt_abc" || !link.ForCaller || link.Invite.ID != "ivt_5" {
 		t.Fatalf("request = %s %s body=%v link=%+v", rec.method, rec.path, rec.body, link)
 	}
 
 	c = recClient(t, 201, `{"data":{"id":"mem_6","status":"active"}}`, &rec)
-	ms, err := c.AcceptInvite(context.Background(), "qmi_abc")
+	ms, err := c.AcceptInvite(context.Background(), "qm_ivt_abc")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rec.path != "/v1/invites/accept" || rec.body["token"] != "qmi_abc" || ms.ID != "mem_6" {
+	if rec.path != "/v1/invites/accept" || rec.body["token"] != "qm_ivt_abc" || ms.ID != "mem_6" {
 		t.Fatalf("request = %s body=%v membership=%+v", rec.path, rec.body, ms)
 	}
 }

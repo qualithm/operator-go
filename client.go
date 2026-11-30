@@ -21,9 +21,9 @@ import (
 const DefaultBaseURL = "https://api.qualithm.com"
 
 // TokenPrefix is the required prefix for member API tokens. A token is
-// qmt_<selector>.<verifier>, and one issued with a checksum ends in eight more
+// qm_tok_<selector>.<verifier> followed by eight more
 // hex characters: the CRC-32 of everything before them.
-const TokenPrefix = "qmt_"
+const TokenPrefix = "qm_tok_"
 
 // ErrTokenChecksum reports an API token whose checksum does not match the rest
 // of it: the token was mistyped or cut short.

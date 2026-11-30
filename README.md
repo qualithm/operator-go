@@ -35,12 +35,12 @@ go get github.com/qualithm/operator-go
 
 ## Quick Start
 
-The CLI authenticates with a member API token (prefix `qmt_`). Provide it via `--token` or the
+The CLI authenticates with a member API token (prefix `qm_tok_`). Provide it via `--token` or the
 `QUALITHM_API_TOKEN` environment variable; point at an environment with `--url` or
 `QUALITHM_API_URL` (defaults to `https://api.qualithm.com`).
 
 ```bash
-export QUALITHM_API_TOKEN=qmt_...
+export QUALITHM_API_TOKEN=qm_tok_...
 
 # list devices as a table
 qualithm device list
@@ -60,7 +60,7 @@ Every verb accepts the global flags, before or after its positional arguments:
 | Flag        | Env                  | Description                                |
 | ----------- | -------------------- | ------------------------------------------ |
 | `--url`     | `QUALITHM_API_URL`   | management API base URL                    |
-| `--token`   | `QUALITHM_API_TOKEN` | member API token (`qmt_…`)                 |
+| `--token`   | `QUALITHM_API_TOKEN` | member API token (`qm_tok_…`)                 |
 | `--team`    | `QUALITHM_TEAM`      | team to act on (defaults to the token's)   |
 | `--json`    | —                    | emit JSON instead of a human table         |
 | `--dry-run` | —                    | report the planned change without applying |
@@ -157,7 +157,7 @@ import (
 )
 
 func main() {
-	client, err := operator.New("qmt_...")
+	client, err := operator.New("qm_tok_...")
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -182,7 +182,7 @@ Enable a dry-run at construction so mutating calls return a `*operator.DryRunErr
 sending:
 
 ```go
-client, _ := operator.New("qmt_...", operator.WithDryRun(true))
+client, _ := operator.New("qm_tok_...", operator.WithDryRun(true))
 ```
 
 ## API Reference

@@ -122,7 +122,7 @@ func TestIssueCert(t *testing.T) {
 
 func TestRotateCredentialRevokeQuery(t *testing.T) {
 	var rec recorder
-	c := recClient(t, 200, `{"data":{"credential":{"id":"cred_2","rotatedFrom":"cred_1"},"secret":"qmd_x"}}`, &rec)
+	c := recClient(t, 200, `{"data":{"credential":{"id":"cred_2","rotatedFrom":"cred_1"},"secret":"qm_dsk_x"}}`, &rec)
 	got, err := c.RotateCredential(context.Background(), "dev_1", "cred_1", RotateCredentialInput{}, true)
 	if err != nil {
 		t.Fatal(err)
@@ -130,14 +130,14 @@ func TestRotateCredentialRevokeQuery(t *testing.T) {
 	if rec.path != "/v1/teams/team_1/devices/dev_1/credentials/cred_1/rotate" || rec.query != "revoke=true" {
 		t.Fatalf("request = %s?%s", rec.path, rec.query)
 	}
-	if got.Credential.RotatedFrom != "cred_1" || got.Secret != "qmd_x" {
+	if got.Credential.RotatedFrom != "cred_1" || got.Secret != "qm_dsk_x" {
 		t.Fatalf("result = %+v", got)
 	}
 }
 
 func TestRotateCredentialNoRevoke(t *testing.T) {
 	var rec recorder
-	c := recClient(t, 200, `{"data":{"credential":{"id":"cred_2"},"secret":"qmd_x"}}`, &rec)
+	c := recClient(t, 200, `{"data":{"credential":{"id":"cred_2"},"secret":"qm_dsk_x"}}`, &rec)
 	if _, err := c.RotateCredential(context.Background(), "dev_1", "cred_1", RotateCredentialInput{}, false); err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +150,7 @@ func TestRotateCredentialNoRevoke(t *testing.T) {
 // fields, so the body carries nothing else.
 func TestRotateCredentialSendsOnlyExpiry(t *testing.T) {
 	var rec recorder
-	c := recClient(t, 200, `{"data":{"credential":{"id":"cred_2"},"secret":"qmd_x"}}`, &rec)
+	c := recClient(t, 200, `{"data":{"credential":{"id":"cred_2"},"secret":"qm_dsk_x"}}`, &rec)
 	at := time.Date(2027, 12, 31, 0, 0, 0, 0, time.UTC)
 	if _, err := c.RotateCredential(context.Background(), "dev_1", "cred_1", RotateCredentialInput{ExpiresAt: &at}, false); err != nil {
 		t.Fatal(err)
