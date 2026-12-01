@@ -17,7 +17,8 @@ type UpdateDeviceInput struct {
 	Name    string `json:"name,omitempty"`
 	ScopeID string `json:"scopeId,omitempty"`
 	// Parked, when set, parks or unparks the device: a parked device can't
-	// connect and doesn't count against the plan's active-device limit.
+	// connect or write until a member unparks it, and its credentials and
+	// history stay.
 	Parked *bool `json:"parked,omitempty"`
 }
 
