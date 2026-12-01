@@ -36,8 +36,8 @@ func (c *Client) GetDeviceCapabilities(ctx context.Context, deviceID string) ([]
 	return allPages[DeviceCapability](ctx, c, fmt.Sprintf("{team}/devices/%s/capabilities", deviceID))
 }
 
-// ParkDevice parks a device: it stops counting against the active-device
-// limit while its credentials and history survive. Idempotent.
+// ParkDevice parks a device: it can't connect or write until a member
+// unparks it, and its credentials and history stay. Idempotent.
 func (c *Client) ParkDevice(ctx context.Context, deviceID string) error {
 	parked := true
 	return c.UpdateDevice(ctx, deviceID, UpdateDeviceInput{Parked: &parked})
