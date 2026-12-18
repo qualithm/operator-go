@@ -542,7 +542,7 @@ func TestWorkspace(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rec.path != "/v1/account/sessions" || !strings.Contains(rec.query, "this_device=true") || len(sessions.Items) != 1 {
+	if rec.path != "/v1/account/sessions" || rec.query != "thisDevice=true" || len(sessions.Items) != 1 {
 		t.Fatalf("path = %q query = %q sessions = %+v", rec.path, rec.query, sessions)
 	}
 
