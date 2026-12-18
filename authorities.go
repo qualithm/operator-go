@@ -2,7 +2,6 @@ package operator
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 )
 
@@ -31,5 +30,5 @@ func (c *Client) CreateAuthority(ctx context.Context, in CreateAuthorityInput) (
 // RevokeAuthority revokes an authority and cascades revocation to the
 // credentials it issued.
 func (c *Client) RevokeAuthority(ctx context.Context, authorityID string) error {
-	return c.do(ctx, http.MethodDelete, fmt.Sprintf("{team}/authorities/%s", authorityID), nil, nil)
+	return c.do(ctx, http.MethodDelete, pathf("{team}/authorities/%s", authorityID), nil, nil)
 }

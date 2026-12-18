@@ -2,7 +2,6 @@ package operator
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 )
 
@@ -40,7 +39,7 @@ func (c *Client) ListScopeDevices(ctx context.Context, scopeID string, cursor st
 // GetDevice retrieves a single device by ID.
 func (c *Client) GetDevice(ctx context.Context, deviceID string) (Device, error) {
 	var out Device
-	err := c.do(ctx, http.MethodGet, fmt.Sprintf("{team}/devices/%s", deviceID), nil, &out)
+	err := c.do(ctx, http.MethodGet, pathf("{team}/devices/%s", deviceID), nil, &out)
 	return out, err
 }
 
@@ -54,10 +53,10 @@ func (c *Client) CreateDevice(ctx context.Context, in CreateDeviceInput) (Device
 // UpdateDevice renames a device and/or moves it to another scope in the same
 // zone. This endpoint returns no resource body.
 func (c *Client) UpdateDevice(ctx context.Context, deviceID string, in UpdateDeviceInput) error {
-	return c.do(ctx, http.MethodPatch, fmt.Sprintf("{team}/devices/%s", deviceID), in, nil)
+	return c.do(ctx, http.MethodPatch, pathf("{team}/devices/%s", deviceID), in, nil)
 }
 
 // DeleteDevice deletes a device and cascades revocation to its credentials.
 func (c *Client) DeleteDevice(ctx context.Context, deviceID string) error {
-	return c.do(ctx, http.MethodDelete, fmt.Sprintf("{team}/devices/%s", deviceID), nil, nil)
+	return c.do(ctx, http.MethodDelete, pathf("{team}/devices/%s", deviceID), nil, nil)
 }

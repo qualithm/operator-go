@@ -2,7 +2,6 @@ package operator
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 )
 
@@ -32,7 +31,7 @@ func (c *Client) ListZoneScopes(ctx context.Context, zone, cursor string, limit 
 // GetScope retrieves a single scope by ID.
 func (c *Client) GetScope(ctx context.Context, scopeID string) (Scope, error) {
 	var out Scope
-	err := c.do(ctx, http.MethodGet, fmt.Sprintf("{team}/scopes/%s", scopeID), nil, &out)
+	err := c.do(ctx, http.MethodGet, pathf("{team}/scopes/%s", scopeID), nil, &out)
 	return out, err
 }
 
@@ -48,19 +47,19 @@ func (c *Client) CreateScope(ctx context.Context, in CreateScopeInput) (Scope, e
 
 // UpdateScope renames a scope. This endpoint returns no resource body.
 func (c *Client) UpdateScope(ctx context.Context, scopeID, name string) error {
-	return c.do(ctx, http.MethodPatch, fmt.Sprintf("{team}/scopes/%s", scopeID), map[string]string{"name": name}, nil)
+	return c.do(ctx, http.MethodPatch, pathf("{team}/scopes/%s", scopeID), map[string]string{"name": name}, nil)
 }
 
 // DeleteScope deletes an empty scope. The platform refuses it with HTTP 409
 // while the scope still holds devices or scopes.
 func (c *Client) DeleteScope(ctx context.Context, scopeID string) error {
-	return c.do(ctx, http.MethodDelete, fmt.Sprintf("{team}/scopes/%s", scopeID), nil, nil)
+	return c.do(ctx, http.MethodDelete, pathf("{team}/scopes/%s", scopeID), nil, nil)
 }
 
 // ListScopeSubtreeDevices returns a page of the devices in a scope and every
 // scope under it. [Client.ListScopeDevices] lists the scope's own devices only.
 func (c *Client) ListScopeSubtreeDevices(ctx context.Context, scopeID, cursor string, limit int) (Page[Device], error) {
 	var out Page[Device]
-	err := c.do(ctx, http.MethodGet, fmt.Sprintf("{team}/scopes/%s/devices", scopeID)+pageQuery(cursor, limit), nil, &out)
+	err := c.do(ctx, http.MethodGet, pathf("{team}/scopes/%s/devices", scopeID)+pageQuery(cursor, limit), nil, &out)
 	return out, err
 }

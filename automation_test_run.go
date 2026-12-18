@@ -181,7 +181,7 @@ type AutomationTest struct {
 // set, so dry-run mode lets it through, and it sends no Idempotency-Key.
 func (c *Client) TestAutomation(ctx context.Context, automationID string, opts AutomationTestOptions) (AutomationTest, error) {
 	var out AutomationTest
-	err := c.doTest(ctx, fmt.Sprintf("{team}/automations/%s/test", automationID), opts, opts.Notify, &out)
+	err := c.doTest(ctx, pathf("{team}/automations/%s/test", automationID), opts, opts.Notify, &out)
 	return out, err
 }
 
