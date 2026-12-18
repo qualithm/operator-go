@@ -3,7 +3,6 @@ package operator
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"net/http"
 )
 
@@ -42,17 +41,17 @@ func (c *Client) CreateDashboard(ctx context.Context, in CreateDashboardInput) (
 // GetDashboard retrieves a single dashboard by ID.
 func (c *Client) GetDashboard(ctx context.Context, dashboardID string) (Dashboard, error) {
 	var out Dashboard
-	err := c.do(ctx, http.MethodGet, fmt.Sprintf("{team}/dashboards/%s", dashboardID), nil, &out)
+	err := c.do(ctx, http.MethodGet, pathf("{team}/dashboards/%s", dashboardID), nil, &out)
 	return out, err
 }
 
 // UpdateDashboard updates a dashboard's name, scope, or widgets. This
 // endpoint returns no resource body.
 func (c *Client) UpdateDashboard(ctx context.Context, dashboardID string, in UpdateDashboardInput) error {
-	return c.do(ctx, http.MethodPatch, fmt.Sprintf("{team}/dashboards/%s", dashboardID), in, nil)
+	return c.do(ctx, http.MethodPatch, pathf("{team}/dashboards/%s", dashboardID), in, nil)
 }
 
 // DeleteDashboard deletes a dashboard.
 func (c *Client) DeleteDashboard(ctx context.Context, dashboardID string) error {
-	return c.do(ctx, http.MethodDelete, fmt.Sprintf("{team}/dashboards/%s", dashboardID), nil, nil)
+	return c.do(ctx, http.MethodDelete, pathf("{team}/dashboards/%s", dashboardID), nil, nil)
 }

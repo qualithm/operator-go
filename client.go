@@ -9,6 +9,7 @@ import (
 	"hash/crc32"
 	"io"
 	"iter"
+	"net"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -79,7 +80,8 @@ type Client struct {
 // Option configures a [Client].
 type Option func(*Client)
 
-// WithBaseURL overrides the API base URL. Trailing slashes are trimmed.
+// WithBaseURL overrides the API base URL. Trailing slashes are trimmed. [New] refuses a base URL
+// that isn't https, except on a loopback host, so the token never crosses a network in clear text.
 func WithBaseURL(u string) Option {
 	return func(c *Client) {
 		if u != "" {
@@ -130,7 +132,8 @@ func WithUserAgent(ua string) Option {
 }
 
 // New constructs a [Client] authenticating with the given API token. It
-// returns [ErrTokenChecksum] for a token whose checksum is wrong.
+// returns [ErrTokenChecksum] for a token whose checksum is wrong and [ErrInsecureBaseURL] for a
+// base URL that would send the token in clear text.
 func New(token string, opts ...Option) (*Client, error) {
 	if token == "" {
 		return nil, errors.New("operator: empty API token")
@@ -150,10 +153,67 @@ func New(token string, opts ...Option) (*Client, error) {
 		opt(c)
 	}
 	c.userAgent = strings.TrimSpace(c.userAgent + " operator-go/" + Version)
-	if _, err := url.Parse(c.baseURL); err != nil {
-		return nil, fmt.Errorf("operator: bad base URL %q: %w", c.baseURL, err)
+	if err := checkBaseURL(c.baseURL); err != nil {
+		return nil, err
 	}
 	return c, nil
+}
+
+// ErrInsecureBaseURL is returned by [New] for a base URL that isn't https and isn't on a loopback
+// host.
+var ErrInsecureBaseURL = errors.New("operator: base URL must use https")
+
+func checkBaseURL(raw string) error {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return fmt.Errorf("operator: bad base URL %q: %w", raw, err)
+	}
+	if u.Host == "" {
+		return fmt.Errorf("operator: bad base URL %q: no host", raw)
+	}
+	switch u.Scheme {
+	case "https":
+		return nil
+	case "http":
+		if isLoopback(u.Hostname()) {
+			return nil
+		}
+	}
+	return fmt.Errorf("%w: %q", ErrInsecureBaseURL, raw)
+}
+
+func isLoopback(host string) bool {
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
+// ErrInvalidID is returned when an ID would leave a request path with an empty, "." or ".."
+// segment, which could send the request to another route.
+var ErrInvalidID = errors.New("operator: invalid ID in request path")
+
+// pathf builds a request path from a format whose verbs are all %s, escaping each ID so it can't
+// add a path segment, a query or a fragment.
+func pathf(format string, ids ...string) string {
+	args := make([]any, len(ids))
+	for i, id := range ids {
+		args[i] = url.PathEscape(id)
+	}
+	return fmt.Sprintf(format, args...)
+}
+
+// checkPath refuses a path with an empty, "." or ".." segment: an ID that was empty or a dot
+// segment, which escaping leaves as it is.
+func checkPath(path string) error {
+	p := strings.TrimPrefix(pathOnly(path), "/")
+	for seg := range strings.SplitSeq(p, "/") {
+		if seg == "" || seg == "." || seg == ".." {
+			return fmt.Errorf("%w: %q", ErrInvalidID, pathOnly(path))
+		}
+	}
+	return nil
 }
 
 // teamPlaceholder starts the path of every team-scoped route. Requests replace it with the
@@ -182,17 +242,20 @@ func (c *Client) TeamID(ctx context.Context) (string, error) {
 	return c.teamID, nil
 }
 
-// resolvePath fills in the team for a team-scoped path.
+// resolvePath fills in the team for a team-scoped path and refuses a path an ID left with an
+// empty or dot segment.
 func (c *Client) resolvePath(ctx context.Context, path string) (string, error) {
-	rest, ok := strings.CutPrefix(path, teamPlaceholder)
-	if !ok {
-		return path, nil
+	if rest, ok := strings.CutPrefix(path, teamPlaceholder); ok {
+		teamID, err := c.TeamID(ctx)
+		if err != nil {
+			return "", err
+		}
+		path = "/v1/teams/" + url.PathEscape(teamID) + rest
 	}
-	teamID, err := c.TeamID(ctx)
-	if err != nil {
+	if err := checkPath(path); err != nil {
 		return "", err
 	}
-	return "/v1/teams/" + url.PathEscape(teamID) + rest, nil
+	return path, nil
 }
 
 // DryRun reports whether the client is in dry-run mode.
@@ -289,9 +352,9 @@ func (c *Client) send(ctx context.Context, method, path string, body, out any, o
 	}
 	defer func() { _ = res.Body.Close() }()
 
-	raw, err := io.ReadAll(res.Body)
+	raw, err := readBody(res.Body)
 	if err != nil {
-		return fmt.Errorf("operator: read response: %w", err)
+		return err
 	}
 
 	var env envelope
@@ -320,6 +383,24 @@ func (c *Client) send(ctx context.Context, method, path string, body, out any, o
 		}
 	}
 	return nil
+}
+
+// MaxResponseBytes bounds how much of a response body the client reads.
+const MaxResponseBytes = 16 << 20
+
+// ErrResponseTooLarge is returned for a response body over [MaxResponseBytes].
+var ErrResponseTooLarge = errors.New("operator: response body too large")
+
+// readBody reads a response body of at most [MaxResponseBytes].
+func readBody(r io.Reader) ([]byte, error) {
+	raw, err := io.ReadAll(io.LimitReader(r, MaxResponseBytes+1))
+	if err != nil {
+		return nil, fmt.Errorf("operator: read response: %w", err)
+	}
+	if len(raw) > MaxResponseBytes {
+		return nil, ErrResponseTooLarge
+	}
+	return raw, nil
 }
 
 func pathOnly(path string) string {

@@ -2,7 +2,6 @@ package operator
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"time"
 )
@@ -33,14 +32,14 @@ type IssueCertInput struct {
 // ListCredentials returns every credential for a device, newest first,
 // reading each page of the list.
 func (c *Client) ListCredentials(ctx context.Context, deviceID string) ([]Credential, error) {
-	return allPages[Credential](ctx, c, fmt.Sprintf("{team}/devices/%s/credentials", deviceID))
+	return allPages[Credential](ctx, c, pathf("{team}/devices/%s/credentials", deviceID))
 }
 
 // MintCredential mints a token credential. The returned Secret is shown
 // exactly once.
 func (c *Client) MintCredential(ctx context.Context, deviceID string, in MintCredentialInput) (CredentialWithSecret, error) {
 	var out CredentialWithSecret
-	err := c.do(ctx, http.MethodPost, fmt.Sprintf("{team}/devices/%s/credentials", deviceID), in, &out)
+	err := c.do(ctx, http.MethodPost, pathf("{team}/devices/%s/credentials", deviceID), in, &out)
 	return out, err
 }
 
@@ -48,7 +47,7 @@ func (c *Client) MintCredential(ctx context.Context, deviceID string, in MintCre
 // CertificatePEM and CACertificatePEM are shown exactly once.
 func (c *Client) IssueCert(ctx context.Context, deviceID string, in IssueCertInput) (CertCredential, error) {
 	var out CertCredential
-	err := c.do(ctx, http.MethodPost, fmt.Sprintf("{team}/devices/%s/credentials/cert", deviceID), in, &out)
+	err := c.do(ctx, http.MethodPost, pathf("{team}/devices/%s/credentials/cert", deviceID), in, &out)
 	return out, err
 }
 
@@ -56,7 +55,7 @@ func (c *Client) IssueCert(ctx context.Context, deviceID string, in IssueCertInp
 // credential is revoked immediately; otherwise it stays active so the device
 // can finish swapping. The returned Secret is shown exactly once.
 func (c *Client) RotateCredential(ctx context.Context, deviceID, credentialID string, in RotateCredentialInput, revoke bool) (CredentialWithSecret, error) {
-	path := fmt.Sprintf("{team}/devices/%s/credentials/%s/rotate", deviceID, credentialID)
+	path := pathf("{team}/devices/%s/credentials/%s/rotate", deviceID, credentialID)
 	if revoke {
 		path += "?revoke=true"
 	}
@@ -67,5 +66,5 @@ func (c *Client) RotateCredential(ctx context.Context, deviceID, credentialID st
 
 // RevokeCredential revokes a credential and drops any active session.
 func (c *Client) RevokeCredential(ctx context.Context, deviceID, credentialID string) error {
-	return c.do(ctx, http.MethodDelete, fmt.Sprintf("{team}/devices/%s/credentials/%s", deviceID, credentialID), nil, nil)
+	return c.do(ctx, http.MethodDelete, pathf("{team}/devices/%s/credentials/%s", deviceID, credentialID), nil, nil)
 }
