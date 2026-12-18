@@ -85,7 +85,7 @@ func (c *Client) ListSessions(ctx context.Context, cursor string, limit int, thi
 		sep = "&"
 	}
 	if thisDeviceOnly {
-		path += sep + "this_device=true"
+		path += sep + "thisDevice=true"
 	}
 	var out Page[Session]
 	err := c.do(ctx, http.MethodGet, path, nil, &out)
