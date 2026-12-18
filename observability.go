@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -53,7 +52,7 @@ func (c *Client) GetTelemetry(ctx context.Context, in GetTelemetryInput) ([]Tele
 	if in.FillLOCF {
 		v.Set("fill", "locf")
 	}
-	path := "{team}/devices/" + url.PathEscape(in.DeviceID) + "/telemetry"
+	path := pathf("{team}/devices/%s/telemetry", in.DeviceID)
 	if len(v) > 0 {
 		path += "?" + v.Encode()
 	}
@@ -91,7 +90,7 @@ func (c *Client) ReadEvents(ctx context.Context, limit int) ([]Event, error) {
 
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		var env envelope
-		raw, _ := io.ReadAll(res.Body)
+		raw, _ := readBody(res.Body)
 		if len(bytes.TrimSpace(raw)) > 0 {
 			_ = json.Unmarshal(raw, &env)
 		}

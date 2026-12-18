@@ -95,7 +95,7 @@ func (c *Client) ListSessions(ctx context.Context, cursor string, limit int, thi
 // GetSession retrieves a single session by ID.
 func (c *Client) GetSession(ctx context.Context, sessionID string) (Session, error) {
 	var out Session
-	err := c.do(ctx, http.MethodGet, fmt.Sprintf("/v1/account/sessions/%s", sessionID), nil, &out)
+	err := c.do(ctx, http.MethodGet, pathf("/v1/account/sessions/%s", sessionID), nil, &out)
 	return out, err
 }
 
