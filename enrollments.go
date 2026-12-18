@@ -2,7 +2,6 @@ package operator
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 )
 
@@ -31,5 +30,5 @@ func (c *Client) CreateEnrollment(ctx context.Context, in CreateEnrollmentInput)
 
 // RevokeEnrollment revokes a pending enrollment.
 func (c *Client) RevokeEnrollment(ctx context.Context, enrollmentID string) error {
-	return c.do(ctx, http.MethodDelete, fmt.Sprintf("{team}/enrollments/%s", enrollmentID), nil, nil)
+	return c.do(ctx, http.MethodDelete, pathf("{team}/enrollments/%s", enrollmentID), nil, nil)
 }

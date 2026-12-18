@@ -2,7 +2,6 @@ package operator
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 )
 
@@ -29,22 +28,22 @@ func (c *Client) CreateTeam(ctx context.Context) (Team, error) {
 // GetTeam retrieves a single team by ID.
 func (c *Client) GetTeam(ctx context.Context, teamID string) (Team, error) {
 	var out Team
-	err := c.do(ctx, http.MethodGet, fmt.Sprintf("/v1/teams/%s", teamID), nil, &out)
+	err := c.do(ctx, http.MethodGet, pathf("/v1/teams/%s", teamID), nil, &out)
 	return out, err
 }
 
 // UpdateTeam renames a team. This endpoint returns no resource body.
 func (c *Client) UpdateTeam(ctx context.Context, teamID string, in UpdateTeamInput) error {
-	return c.do(ctx, http.MethodPatch, fmt.Sprintf("/v1/teams/%s", teamID), in, nil)
+	return c.do(ctx, http.MethodPatch, pathf("/v1/teams/%s", teamID), in, nil)
 }
 
 // DeleteTeam deletes a team.
 func (c *Client) DeleteTeam(ctx context.Context, teamID string) error {
-	return c.do(ctx, http.MethodDelete, fmt.Sprintf("/v1/teams/%s", teamID), nil, nil)
+	return c.do(ctx, http.MethodDelete, pathf("/v1/teams/%s", teamID), nil, nil)
 }
 
 // GetTeamDeviceState returns the latest state snapshot for every device in
 // the team, by device ID, reading each page of the list.
 func (c *Client) GetTeamDeviceState(ctx context.Context, teamID string) ([]DeviceStateSnapshot, error) {
-	return allPages[DeviceStateSnapshot](ctx, c, fmt.Sprintf("/v1/teams/%s/device-states", teamID))
+	return allPages[DeviceStateSnapshot](ctx, c, pathf("/v1/teams/%s/device-states", teamID))
 }

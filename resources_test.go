@@ -380,7 +380,7 @@ func TestWithBaseURLRoutesRequest(t *testing.T) {
 		gotHost = req.URL.Host
 		return jsonResponse(200, `{"data":{"items":[],"current":0,"last":0}}`), nil
 	})
-	c := newTestClient(t, fn, WithBaseURL("http://example.test:9000/"))
+	c := newTestClient(t, fn, WithBaseURL("https://example.test:9000/"))
 	if _, err := c.ListDevices(context.Background(), "", 0); err != nil {
 		t.Fatal(err)
 	}

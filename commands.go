@@ -2,7 +2,6 @@ package operator
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 )
 
@@ -19,21 +18,21 @@ type SendDeviceCommandInput struct {
 // ListDeviceCommands returns a page of command deliveries for a device.
 func (c *Client) ListDeviceCommands(ctx context.Context, deviceID string, cursor string, limit int) (Page[DeviceCommandSummary], error) {
 	var out Page[DeviceCommandSummary]
-	err := c.do(ctx, http.MethodGet, fmt.Sprintf("{team}/devices/%s/commands", deviceID)+pageQuery(cursor, limit), nil, &out)
+	err := c.do(ctx, http.MethodGet, pathf("{team}/devices/%s/commands", deviceID)+pageQuery(cursor, limit), nil, &out)
 	return out, err
 }
 
 // SendDeviceCommand queues a command for a device.
 func (c *Client) SendDeviceCommand(ctx context.Context, deviceID string, in SendDeviceCommandInput) (DeviceCommandQueued, error) {
 	var out DeviceCommandQueued
-	err := c.do(ctx, http.MethodPost, fmt.Sprintf("{team}/devices/%s/commands", deviceID), in, &out)
+	err := c.do(ctx, http.MethodPost, pathf("{team}/devices/%s/commands", deviceID), in, &out)
 	return out, err
 }
 
 // GetDeviceCapabilities lists every capability a device declared in its
 // connect-time manifest, by key, reading each page of the list.
 func (c *Client) GetDeviceCapabilities(ctx context.Context, deviceID string) ([]DeviceCapability, error) {
-	return allPages[DeviceCapability](ctx, c, fmt.Sprintf("{team}/devices/%s/capabilities", deviceID))
+	return allPages[DeviceCapability](ctx, c, pathf("{team}/devices/%s/capabilities", deviceID))
 }
 
 // ParkDevice parks a device: it can't connect or write until a member
